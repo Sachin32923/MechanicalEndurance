@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Hoist rope sheave groove diameter assessment calculator">
+<title>Hoist Rope Sheave Groove Diameter Assessment</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 16px; background: #eef2f6;
+  font-family: Arial, Helvetica, sans-serif; color: #172b4d;
+}
+.calculator {
+  max-width: 760px; margin: auto; background: #fff; border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(18,42,72,.12); overflow: hidden;
+}
+.header { background: #12345a; color: #fff; padding: 25px 28px; }
+.header h1 { margin: 0 0 8px; font-size: 23px; }
+.header p { margin: 0; color: #d8e5f3; font-size: 14px; }
+.content { padding: 26px 28px 30px; }
+.limits {
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 12px; margin-bottom: 24px;
+}
+.limit {
+  padding: 15px; border: 1px solid #dbe3ec;
+  border-radius: 10px; background: #f7f9fc;
+}
+.limit span { display: block; color: #63758b; font-size: 12px; margin-bottom: 6px; }
+.limit strong { font-size: 22px; color: #12345a; }
+.indicators {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin: 20px 0 25px;
+}
+.indicator {
+  padding: 18px 10px; text-align: center; border: 2px solid #dbe3ec;
+  border-radius: 10px; background: #f7f9fc; color: #8996a5;
+  font-size: 20px; font-weight: 800; transition: .2s;
+}
+.indicator span { display: block; font-size: 12px; font-weight: normal; margin-top: 5px; }
+.indicator.accept.active {
+  background: #e5f6ec; border-color: #218653; color: #187647;
+  box-shadow: 0 0 10px rgba(33,134,83,.15);
+}
+.indicator.reject.active {
+  background: #fdeaea; border-color: #c62828; color: #b42318;
+  box-shadow: 0 0 10px rgba(198,40,40,.15);
+}
+label { display: block; font-weight: 700; margin-bottom: 9px; }
+.input-row { display: flex; gap: 10px; }
+input {
+  flex: 1; min-width: 0; padding: 14px 13px;
+  border: 1.5px solid #b9c7d6; border-radius: 8px;
+  font-size: 18px; color: #172b4d;
+}
+input:focus { outline: 3px solid #d9e9fa; border-color: #2769a5; }
+.unit {
+  display: flex; align-items: center; padding: 0 15px;
+  background: #edf2f7; border-radius: 8px; font-weight: 700;
+}
+button {
+  margin-top: 15px; width: 100%; border: 0; border-radius: 8px;
+  padding: 14px; background: #12345a; color: #fff;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+}
+button:hover { background: #204c79; }
+button:focus-visible { outline: 3px solid #7fb4e5; outline-offset: 2px; }
+.reset-button { margin-top: 9px; background: #e8eef5; color: #12345a; }
+.reset-button:hover { background: #d9e3ee; }
+.result {
+  display: none; margin-top: 22px; border-radius: 10px;
+  padding: 18px; border: 1px solid #dbe3ec; background: #f8fafc;
+}
+.result.show { display: block; }
+.status { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+.detail { font-size: 14px; line-height: 1.55; color: #42556b; }
+.good { border-left: 6px solid #218653; }
+.good .status { color: #187647; }
+.bad { border-left: 6px solid #c62828; }
+.bad .status { color: #b42318; }
+.note {
+  margin-top: 22px; padding: 13px 15px; background: #f1f5f9;
+  border-radius: 8px; color: #5b6d80; font-size: 12px; line-height: 1.5;
+}
+@media(max-width:520px) {
+  .content { padding: 20px; }
+  .header { padding: 22px 20px; }
+  .header h1 { font-size: 20px; }
+  .limit strong { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<main class="calculator">
+  <header class="header">
+    <h1>Hoist Rope Sheave Groove Diameter Assessment</h1>
+    <p>Measurement evaluation against the manufacturer's allowable range</p>
+  </header>
+  <section class="content">
+    <div class="limits">
+      <div class="limit"><span>Minimum allowable diameter</span><strong>29.4 mm</strong></div>
+      <div class="limit"><span>Maximum allowable diameter</span><strong>30.8 mm</strong></div>
+    </div>
+
+    <div class="indicators" aria-label="Assessment indicators">
+      <div id="acceptIndicator" class="indicator accept" aria-live="polite">
+        ACCEPT <span>Within allowable range</span>
+      </div>
+      <div id="rejectIndicator" class="indicator reject" aria-live="polite">
+        REJECT <span>Outside allowable range</span>
+      </div>
+    </div>
+
+    <label for="diameter">Measured groove diameter</label>
+    <div class="input-row">
+      <input id="diameter" type="number" min="0" max="1000" step="0.01"
+             placeholder="Enter measurement" inputmode="decimal">
+      <div class="unit">mm</div>
+    </div>
+
+    <button id="assessButton" type="button">ASSESS MEASUREMENT</button>
+    <button id="resetButton" class="reset-button" type="button">RESET</button>
+
+    <div id="result" class="result" role="status" aria-live="polite">
+      <div id="status" class="status"></div>
+      <div id="detail" class="detail"></div>
+    </div>
+
+    <div class="note">
+      <strong>Assessment basis:</strong>
+      The manufacturer's allowable groove-diameter range is 29.4–30.8 mm.
+      Measurements within this range are classified as ACCEPT, while measurements
+      outside this range are classified as REJECT. This assessment is limited to
+      groove diameter; other sheave defects must also be inspected separately.
+      Use calibrated measuring equipment and follow the manufacturer's inspection procedure.
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+(function () {
+  const MIN_DIAMETER = 29.4;
+  const MAX_DIAMETER = 30.8;
+
+  const input = document.getElementById("diameter");
+  const accept = document.getElementById("acceptIndicator");
+  const reject = document.getElementById("rejectIndicator");
+  const result = document.getElementById("result");
+  const status = document.getElementById("status");
+  const detail = document.getElementById("detail");
+
+  function clearAssessment() {
+    accept.classList.remove("active");
+    reject.classList.remove("active");
+    result.className = "result";
+    status.textContent = "";
+    detail.textContent = "";
+  }
+
+  function assess() {
+    clearAssessment();
+
+    const rawValue = input.value.trim();
+    const value = Number(rawValue);
+
+    if (rawValue === "" || !Number.isFinite(value) || value <= 0) {
+      result.classList.add("show", "bad");
+      status.textContent = "INVALID INPUT";
+      detail.textContent = "Please enter a valid measured groove diameter greater than 0 mm.";
+      input.focus();
+      return;
+    }
+
+    if (value >= MIN_DIAMETER && value <= MAX_DIAMETER) {
+      accept.classList.add("active");
+      result.classList.add("show", "good");
+      status.textContent = "ACCEPT";
+      detail.textContent =
+        "Measured diameter: " + value.toFixed(2) +
+        " mm. The measurement is within the manufacturer's allowable range of 29.4–30.8 mm.";
+    } else if (value < MIN_DIAMETER) {
+      reject.classList.add("active");
+      result.classList.add("show", "bad");
+      status.textContent = "REJECT";
+      detail.textContent =
+        "Measured diameter: " + value.toFixed(2) +
+        " mm. The measurement is " + (MIN_DIAMETER - value).toFixed(2) +
+        " mm below the minimum allowable limit of 29.4 mm. Further technical assessment is required.";
+    } else {
+      reject.classList.add("active");
+      result.classList.add("show", "bad");
+      status.textContent = "REJECT";
+      detail.textContent =
+        "Measured diameter: " + value.toFixed(2) +
+        " mm. The measurement exceeds the maximum allowable limit of 30.8 mm by " +
+        (value - MAX_DIAMETER).toFixed(2) +
+        " mm. Further technical assessment is required.";
+    }
+  }
+
+  function resetCalculator() {
+    input.value = "";
+    clearAssessment();
+    input.focus();
+  }
+
+  document.getElementById("assessButton").addEventListener("click", assess);
+  document.getElementById("resetButton").addEventListener("click", resetCalculator);
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") assess();
+  });
+  input.addEventListener("input", clearAssessment);
+})();
+</script>
+</body>
+</html>
