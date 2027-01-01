@@ -1,0 +1,65 @@
+<a href="mechanical_endurance.html"
+   target="_blank"
+   class="calculator-link">
+
+    <div class="calculator-icon">
+        <span>⚙</span>
+        <strong>10M</strong>
+    </div>
+
+    <div class="calculator-text">
+        <strong>Mechanical Endurance Calculator</strong>
+        <small>Click to open interactive assessment</small>
+    </div>
+
+</a>
+
+<style>
+.calculator-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 20px;
+    background: #eef4fa;
+    border: 1px solid #cbdbea;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #17365d;
+    transition: 0.2s;
+}
+
+.calculator-link:hover {
+    background: #dceaf7;
+    transform: translateY(-2px);
+}
+
+.calculator-icon {
+    width: 65px;
+    height: 65px;
+    background: #17365d;
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.calculator-icon span {
+    font-size: 22px;
+}
+
+.calculator-icon strong {
+    font-size: 13px;
+}
+
+.calculator-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.calculator-text small {
+    color: #64748b;
+}
+</style>
