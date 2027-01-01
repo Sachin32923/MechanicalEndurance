@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mechanical Endurance Assessment</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f8;
+    padding: 25px;
+    color: #263445;
+}
+
+.assessment {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+h2 {
+    color: #17365d;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #68788a;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.control {
+    margin: 25px 0;
+}
+
+.control-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.control-header strong {
+    color: #17365d;
+}
+
+input[type=range] {
+    width: 100%;
+    cursor: pointer;
+    accent-color: #1976a5;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.result-card {
+    padding: 20px;
+    background: #f3f6fa;
+    border-radius: 9px;
+    border-left: 4px solid #23866d;
+}
+
+.result-card span {
+    color: #68788a;
+    font-size: 13px;
+}
+
+.result-card h3 {
+    font-size: 25px;
+    color: #17365d;
+    margin: 10px 0 0;
+}
+
+.progress-track {
+    height: 22px;
+    background: #e4e9ef;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    margin: 20px 0 12px;
+}
+
+.used {
+    background: #23866d;
+    width: 0%;
+    transition: width 0.2s;
+}
+
+.remaining {
+    background: #23866d;
+    flex: 1;
+}
+
+.legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* ENDURANCE INDICATIONS */
+
+.indications {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.indicator {
+    border: 2px solid #e1e6ec;
+    border-radius: 9px;
+    padding: 16px 10px;
+    text-align: center;
+    background: #fafbfd;
+    transition: 0.2s;
+}
+
+.indicator .dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.indicator h4 {
+    font-size: 14px;
+    margin: 8px 0;
+}
+
+.indicator p {
+    font-size: 12px;
+    color: #68788a;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.normal .dot {
+    background: #23866d;
+}
+
+.warning .dot {
+    background: #d28a37;
+}
+
+.exceeded .dot {
+    background: #dc2626;
+}
+
+/* ACTIVE INDICATION */
+
+.indicator.active.normal {
+    border-color: #23866d;
+    background: #e7f4ed;
+}
+
+.indicator.active.warning {
+    border-color: #d28a37;
+    background: #fff3dc;
+}
+
+.indicator.active.exceeded {
+    border-color: #dc2626;
+    background: #fde8e7;
+}
+
+.status {
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 22px;
+    font-weight: bold;
+    text-align: center;
+    background: #e7f4ed;
+    color: #23866d;
+    line-height: 1.5;
+}
+
+.status.warning {
+    background: #fff3dc;
+    color: #b87519;
+}
+
+.status.danger {
+    background: #fde8e7;
+    color: #c62828;
+}
+
+.note {
+    background: #fff8e9;
+    border-left: 4px solid #d28a37;
+    padding: 13px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #665333;
+    margin-top: 25px;
+}
+
+@media(max-width:550px) {
+    .results {
+        grid-template-columns: 1fr;
+    }
+
+    .indications {
+        grid-template-columns: 1fr;
+    }
+
+    .assessment {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="assessment">
+
+<h2>Mechanical Endurance Assessment</h2>
+
+<p class="subtitle">
+Siemens SIRIUS Reversing Contactor Assembly
+<br>
+Model: 3RA2317-8XB30-1BB4
+</p>
+
+<div class="control">
+    <div class="control-header">
+        <strong>Years in operation</strong>
+        <strong id="yearsValue">14 years</strong>
+    </div>
+
+    <input type="range" id="years"
+           min="1" max="40" value="14">
+</div>
+
+<div class="control">
+    <div class="control-header">
+        <strong>Estimated cycles per day</strong>
+        <strong id="cyclesValue">1,200</strong>
+    </div>
+
+    <input type="range" id="cycles"
+           min="100" max="10000" step="100"
+           value="1200">
+</div>
+
+<div class="results">
+
+    <div class="result-card" id="accCard">
+        <span>Estimated accumulated cycles</span>
+        <h3 id="accumulated">6,132,000</h3>
+    </div>
+
+    <div class="result-card" id="utilCard">
+        <span>Rated endurance utilized</span>
+        <h3 id="utilization">61.3%</h3>
+    </div>
+
+    <div class="result-card" id="remCard">
+        <span>Remaining endurance</span>
+        <h3 id="remainingValue">38.7%</h3>
+    </div>
+
+    <div class="result-card" id="cycleCard">
+        <span>Remaining mechanical cycles</span>
+        <h3 id="remainingCycles">3,868,000</h3>
+    </div>
+
+</div>
+
+<div style="margin-top:30px">
+
+    <strong>Mechanical Endurance Utilization</strong>
+
+    <div class="progress-track">
+        <div class="used" id="usedBar"></div>
+        <div class="remaining" id="remainingBar"></div>
+    </div>
+
+    <div class="legend">
+        <span>● Endurance utilized</span>
+        <span>● Remaining endurance</span>
+    </div>
+
+</div>
+
+<!-- ENDURANCE INDICATIONS -->
+
+<h3 style="color:#17365d; margin-top:30px;">
+Endurance Condition Indicators
+</h3>
+
+<div class="indications">
+
+    <div class="indicator normal" id="normalIndicator">
+        <span class="dot"></span>
+        <strong>NORMAL</strong>
+        <h4>Below 75%</h4>
+        <p>Within rated mechanical endurance.</p>
+    </div>
+
+    <div class="indicator warning" id="warningIndicator">
+        <span class="dot"></span>
+        <strong>WARNING</strong>
+        <h4>75% – 99.9%</h4>
+        <p>Approaching rated mechanical endurance.</p>
+    </div>
+
+    <div class="indicator exceeded" id="exceededIndicator">
+        <span class="dot"></span>
+        <strong>EXCEEDED</strong>
+        <h4>100% or above</h4>
+        <p>Rated mechanical endurance reached or exceeded.</p>
+    </div>
+
+</div>
+
+<div class="status" id="status">
+NORMAL – Within rated mechanical endurance
+</div>
+
+<div class="note">
+    <strong>Technical Note:</strong>
+    The specified mechanical endurance is 10 million
+    operating cycles under no-load test conditions.
+    This calculator provides an illustrative estimate
+    based on the entered operating years and switching
+    frequency. Actual mechanical and electrical service
+    life may differ depending on operating conditions.
+</div>
+
+</div>
+
+<script>
+
+const ratedEndurance = 10000000;
+
+const yearsInput = document.getElementById("years");
+const cyclesInput = document.getElementById("cycles");
+
+function updateAssessment() {
+
+    const years = Number(yearsInput.value);
+    const dailyCycles = Number(cyclesInput.value);
+
+    const accumulated = years * 365 * dailyCycles;
+
+    const utilization =
+        accumulated / ratedEndurance * 100;
+
+    const remainingCycles =
+        ratedEndurance - accumulated;
+
+    const remaining = 100 - utilization;
+
+    // Update values
+
+    document.getElementById("yearsValue").textContent =
+        years + " years";
+
+    document.getElementById("cyclesValue").textContent =
+        dailyCycles.toLocaleString("en-US");
+
+    document.getElementById("accumulated").textContent =
+        accumulated.toLocaleString("en-US");
+
+    document.getElementById("utilization").textContent =
+        utilization.toFixed(1) + "%";
+
+    document.getElementById("remainingValue").textContent =
+        remaining.toFixed(1) + "%";
+
+    document.getElementById("remainingCycles").textContent =
+        remainingCycles.toLocaleString("en-US");
+
+    // Determine condition
+
+    let colour;
+    let statusClass;
+    let statusText;
+    let activeIndicator;
+
+    if (utilization >= 100) {
+
+        colour = "#dc2626";
+        statusClass = "danger";
+
+        statusText =
+            "EXCEEDED – Rated mechanical endurance reached or exceeded";
+
+        activeIndicator = "exceededIndicator";
+
+    } else if (utilization >= 75) {
+
+        colour = "#d28a37";
+        statusClass = "warning";
+
+        statusText =
+            "WARNING – Approaching rated mechanical endurance";
+
+        activeIndicator = "warningIndicator";
+
+    } else {
+
+        colour = "#23866d";
+        statusClass = "";
+
+        statusText =
+            "NORMAL – Within rated mechanical endurance";
+
+        activeIndicator = "normalIndicator";
+    }
+
+    // Progress bar
+
+    const displayedUtilization =
+        Math.min(100, Math.max(0, utilization));
+
+    document.getElementById("usedBar").style.width =
+        displayedUtilization + "%";
+
+    document.getElementById("usedBar").style.background =
+        colour;
+
+    document.getElementById("remainingBar").style.background =
+        "#e4e9ef";
+
+    // Result card colours
+
+    ["accCard", "utilCard", "remCard", "cycleCard"]
+    .forEach(id => {
+        document.getElementById(id).style.borderLeftColor =
+            colour;
+    });
+
+    document.getElementById("utilization").style.color =
+        colour;
+
+    document.getElementById("accumulated").style.color =
+        colour;
+
+    // Reset all indicators
+
+    ["normalIndicator", "warningIndicator", "exceededIndicator"]
+    .forEach(id => {
+        document.getElementById(id).classList.remove("active");
+    });
+
+    // Highlight current condition
+
+    document.getElementById(activeIndicator)
+        .classList.add("active");
+
+    // Status message
+
+    document.getElementById("status").className =
+        "status " + statusClass;
+
+    document.getElementById("status").textContent =
+        statusText;
+}
+
+// Slider event listeners
+
+yearsInput.addEventListener("input", updateAssessment);
+cyclesInput.addEventListener("input", updateAssessment);
+
+// Initial calculation
+
+updateAssessment();
+
+</script>
+
+</body>
+</html>
